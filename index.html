@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>조닝 POP 시안 작업기</title>
+<title>POP 시안 작업기</title>
 <style>
 @font-face{font-family:"FS";src:url("fonts/FursysSans-Regular.otf") format("opentype");font-weight:400;font-display:swap}
 @font-face{font-family:"FS";src:url("fonts/FursysSans-Medium.otf") format("opentype");font-weight:500;font-display:swap}
@@ -61,6 +61,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 .pages canvas{width:100%;height:auto;display:block;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18),0 6px 18px rgba(0,0,0,.08)}
 .pg{display:grid;gap:6px}
 .pg span{font-size:13px;color:var(--mute)}
+.pages.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 .item{grid-template-columns:5.5em minmax(0,1fr) minmax(0,1.3fr) 76px}
 .thumb{width:76px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;padding:3px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6b6760}
@@ -78,17 +79,35 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 .lib .im{height:70px;background:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:4px}
 .lib .im img{max-width:100%;max-height:100%;object-fit:contain}
 .lib small{color:var(--mute);display:block}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(4vw,16px) 16px}
+.tab{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:var(--panel);cursor:pointer;font-size:15px;color:var(--ink)}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+body:not([data-tpl=zoning]) .z-only{display:none}
+body:not([data-tpl=small]) .s-only{display:none}
+body:not([data-tpl=notice]) .n-only{display:none}
+.item.n{grid-template-columns:9.5em minmax(0,1fr) 10em}
+.item.n select{min-height:40px;padding:6px 8px;font-size:15px}
+.item.n textarea{min-height:88px;font-size:15px}
+.item.n .r2{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+.item.n .hide{display:none}
+.nfix{font-weight:500;font-size:17px;padding-left:4px}
+.item.n{grid-template-columns:minmax(0,1fr) 10em}
+.item.s{grid-template-columns:minmax(0,1.1fr) minmax(0,1.2fr) 8.5em}
+.item.s select{min-height:40px;padding:6px 8px;font-size:15px}
+.item.s .r2{grid-template-columns:minmax(0,1fr) auto}
+.warn{color:#c8371e}
 #toast{z-index:30;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sheets{position:static;order:-1}.pages{max-height:none;grid-auto-flow:column;grid-auto-columns:min(78%,340px);overflow-x:auto;scroll-snap-type:x mandatory}.pg{scroll-snap-align:start}}
-@media(max-width:600px){.item{grid-template-columns:4.5em minmax(0,1fr) 76px}.item .kr{grid-column:1/3}.item .kr{grid-column:1/-1}.item .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .tg{grid-column:1/2}}
+@media(max-width:600px){.item.s{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item.s select{grid-column:1/-1}.item{grid-template-columns:4.5em minmax(0,1fr) 76px}.item .kr{grid-column:1/3}.item .kr{grid-column:1/-1}.item .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .tg{grid-column:1/2}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
-<body>
+<body data-tpl="zoning">
 <header>
   <div>
-    <h1>조닝 POP 시안 작업기</h1>
+    <h1>POP 시안 작업기</h1>
     <p>제품 정보를 입력하면 오른쪽 시안이 바로 바뀌어요. 완성되면 PDF로 저장해 출력하세요.</p>
   </div>
   <div class="acts">
@@ -99,9 +118,14 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
     <button class="btn main" id="pdf" type="button">PDF 저장</button>
   </div>
 </header>
+<nav class="tabs" aria-label="POP 종류">
+  <button class="tab" type="button" data-tpl="zoning" aria-pressed="true">대형 POP · 148x210</button>
+  <button class="tab" type="button" data-tpl="small" aria-pressed="false">소형 POP · 65x65</button>
+  <button class="tab" type="button" data-tpl="notice" aria-pressed="false">스탠딩 POP · 170x170</button>
+</nav>
 <main>
   <div class="col">
-    <section class="panel">
+    <section class="panel z-only">
       <h2>출력 설정</h2>
       <div class="set">
         <label class="f">용지
@@ -125,7 +149,62 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
       </div>
     </section>
 
-    <section class="panel">
+ <section class="panel s-only">
+      <h2>출력 설정</h2>
+      <div class="set">
+        <label class="chk"><input type="checkbox" id="cropS" checked> 재단선 표시</label>
+      </div>
+      <p class="hint">65×65mm 한 장에 제품 하나씩 들어가요. 제품명, 카테고리, QR은 필수이고 브랜드는 고르거나 뺄 수 있어요.</p>
+    </section>
+
+    <section class="panel s-only">
+      <h2>제품 목록 <span id="cntS" style="font-weight:400;color:var(--mute);font-size:14px"></span></h2>
+      <div class="items" id="itemsS"></div>
+      <div class="row">
+        <button class="btn" id="addS" type="button">+ 제품 추가</button>
+        <button class="btn" id="clearS" type="button">전체 비우기</button>
+      </div>
+      <p class="hint">QR 주소는 제품 페이지 링크를 그대로 붙여넣으면 QR 코드로 바뀌어요. 처음 열면 보이는 두 제품은 예시예요.</p>
+    </section>
+
+    <section class="panel s-only">
+      <details>
+        <summary>엑셀에서 한 번에 붙여넣기</summary>
+        <p class="hint">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요. 첫 줄이 제목이면 자동으로 건너뛰어요. 브랜드 칸은 비우면 브랜드 없이 나와요.<br>제품명 · 카테고리 · 브랜드 · QR 주소</p>
+        <textarea id="pasteS" placeholder="Finn	Multi Use Chair	iloom	https://planning.fursys.com/category/829"></textarea>
+        <div class="row">
+          <button class="btn" id="pasteAddS" type="button">목록 뒤에 추가</button>
+          <button class="btn" id="pasteReplaceS" type="button">목록 바꾸기</button>
+        </div>
+      </details>
+    </section>
+
+    <section class="panel n-only">
+      <h2>출력 설정</h2>
+      <div class="set">
+        <label class="chk"><input type="checkbox" id="cropN" checked> 재단선 표시</label>
+      </div>
+      <p class="hint">170×170mm 스탠딩 POP 한 장에 안내 하나씩 들어가요. 맨 위 Notice는 고정이고, 안내 문구만 넣으면 가운데 정렬로 배치돼요.</p>
+    </section>
+
+    <section class="panel n-only">
+      <h2>안내 목록 <span id="cntN" style="font-weight:400;color:var(--mute);font-size:14px"></span></h2>
+      <div class="items" id="itemsN"></div>
+      <input type="file" id="logoFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden>
+      <div class="row">
+        <select id="presetN" aria-label="자주 쓰는 안내 추가" style="flex:1 1 220px">
+          <option value="">+ 자주 쓰는 안내 추가</option>
+          <option value="0">출시 예정 품목입니다.</option>
+          <option value="1">리뉴얼 준비 중입니다.</option>
+          <option value="2">해외 수출 전용 제품 안내</option>
+        </select>
+        <button class="btn" id="addN" type="button">+ 빈 안내 추가</button>
+        <button class="btn" id="clearN" type="button">전체 비우기</button>
+      </div>
+      <p class="hint">문구에서 Enter로 줄을 바꾸고, 빈 줄을 넣으면 문단이 나뉘어요. 한 줄이 너무 길면 자동으로 다음 줄로 넘어가요.</p>
+    </section>
+
+    <section class="panel z-only">
       <h2>제품 목록 <span id="cnt" style="font-weight:400;color:var(--mute);font-size:14px"></span></h2>
       <div class="items" id="items"></div>
       <div class="row">
@@ -135,7 +214,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
       <p class="hint">사이즈는 숫자만 넣어도 돼요 (3600 1440 650 → 3,600 x 1,440 x 650). 두 줄 이상은 ; 로 나눠요. 가격은 비워 두면 표시되지 않아요. 태그는 쉼표로 구분해요. 일러스트는 제품명으로 자동으로 찾아 넣고, 오른쪽 위 작은 칸을 누르면 바꾸거나 직접 올릴 수 있어요. 처음 열면 보이는 제품들은 예시예요.</p>
     </section>
 
-    <section class="panel">
+    <section class="panel z-only">
       <details id="dpanel">
         <summary>세부 수치 조정 (여백 · 글자 크기)</summary>
         <p class="hint">여백·간격은 mm, 글자는 pt예요. A5 기준 값이고, 다른 용지는 같은 비율로 커져요. 제품이 많아 넘칠 때는 제품 사이 간격이 자동으로 줄어들어요.</p>
@@ -147,7 +226,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
       </details>
     </section>
 
-    <section class="panel">
+    <section class="panel z-only">
       <details>
         <summary>엑셀에서 한 번에 붙여넣기</summary>
         <p class="hint">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요. 첫 줄이 제목이면 자동으로 건너뛰어요.<br>조닝 · 영문명 · 한글명 · 사이즈 · 가격 · 태그</p>
@@ -180,6 +259,7 @@ details summary{cursor:pointer;font-weight:600;min-height:32px}
 </div>
 <div id="toast" role="status"></div>
 
+<script src="qr.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.js"></script>
@@ -205,7 +285,19 @@ const SAMPLE=[
 const PAPERS={A5:[148,210],A4:[210,297],A3:[297,420]};
 const DDEF={side:15,top:24.21,bot:24,gap:16.8,enPt:14,krPt:10,krNumPt:11,prPt:14,wonPt:10,sizePt:10,sizeLead:4.23,tagPt:8,tagH:4.32,tagPad:2.05,tagGap:1.2,gapLine:2.78,gapSize:5.06,gapTag:2.61,linePt:.3,imgTop:2.5};
 const DLAB=[['side','좌우 여백 mm'],['top','첫 제품명 기준선 mm'],['bot','하단 여백 mm'],['gap','제품 사이 간격(최대) mm'],['enPt','제품명 pt'],['krPt','한글명 pt'],['krNumPt','한글명 속 숫자·영문 pt'],['prPt','가격 pt'],['wonPt','원 pt'],['sizePt','사이즈 pt'],['sizeLead','사이즈 줄간격 mm'],['tagPt','태그 글자 pt'],['tagH','태그 높이 mm'],['tagPad','태그 좌우 여백 mm'],['tagGap','태그 사이 mm'],['gapLine','제품명→선 mm'],['gapSize','선→사이즈 mm'],['gapTag','사이즈→태그 mm'],['linePt','구분선 두께 pt'],['imgTop','구분선→일러스트 mm']];
-let S={d:{...DDEF},items:SAMPLE.map(o=>({...o})),paper:'A5',cw:148,ch:210,per:6,mode:'ko',zoneBreak:true,zoneLabel:false,crop:true};
+const SAMPLE_S=[
+  {name:'Finn',cat:'Multi Use Chair',brand:'iloom',url:'https://planning.fursys.com/category/829'},
+  {name:'Almond',cat:'Multi Use Chair',brand:'',url:'https://planning.fursys.com/category/812'}
+];
+const BRANDS=[{id:'',label:'브랜드 없음'},{id:'iloom',label:'iloom',src:'brand/iloom.png',w:10.01,h:2.79}];
+const SAMPLE_N=[
+  {head:'text',title:'Notice',logo:'alloso-kvadrat',size:'L',body:'출시 예정 품목입니다.'},
+  {head:'text',title:'Notice',logo:'alloso-kvadrat',size:'L',body:'리뉴얼 준비 중입니다.'},
+  {head:'text',title:'Notice',logo:'alloso-kvadrat',size:'L',body:'해외 수출 전용으로 선보이는 제품입니다.\n국내 주문 제작이 가능하오니 구매 상담은\n직원에게 문의해 주세요.'}
+];
+const LOGOS=[];
+const LK={zoning:'items',small:'small',notice:'notice'};
+let S={tpl:'zoning',notice:SAMPLE_N.map(o=>({...o})),small:SAMPLE_S.map(o=>({...o})),d:{...DDEF},items:SAMPLE.map(o=>({...o})),paper:'A5',cw:148,ch:210,per:6,mode:'ko',zoneBreak:true,zoneLabel:false,crop:true};
 const hist=[];
 
 const hot=window.claude&&window.claude.hot;
@@ -214,14 +306,17 @@ function boot(d){
   try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   const src=(d&&d.items)?d:saved;
   if(src&&Array.isArray(src.items))S={...S,...src,d:{...DDEF,...(src.d||{})}};
-  syncSettings();renderItems();schedule();
+  if(!Array.isArray(S.small))S.small=SAMPLE_S.map(o=>({...o}));
+  if(!Array.isArray(S.notice))S.notice=SAMPLE_N.map(o=>({...o}));
+  if(!LK[S.tpl])S.tpl='zoning';
+  syncSettings();renderItems();renderSmall();renderNotice();setTpl(S.tpl,true);schedule();
 }
 try{hot&&hot.snapshot&&hot.snapshot(()=>S)}catch(e){}
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
-const push=()=>{hist.push(JSON.stringify(S.items));if(hist.length>40)hist.shift();$('undo').disabled=false};
+const push=()=>{hist.push(JSON.stringify({t:S.tpl,d:S[LK[S.tpl]]}));if(hist.length>40)hist.shift();$('undo').disabled=false};
 
 function fmtSize(v){
   const s=String(v||'').trim();if(!s)return'';
@@ -310,7 +405,7 @@ $('dlgFile').onchange=async e=>{
 /* ---------- form ---------- */
 function syncSettings(){
   $('paper').value=S.paper;$('mode').value=S.mode||'ko';$('per').value=String(S.per);$('cw').value=S.cw;$('ch').value=S.ch;
-  $('zoneBreak').checked=S.zoneBreak;$('zoneLabel').checked=S.zoneLabel;$('crop').checked=S.crop;
+  $('zoneBreak').checked=S.zoneBreak;$('zoneLabel').checked=S.zoneLabel;$('crop').checked=S.crop;$('cropS').checked=S.crop;$('cropN').checked=S.crop;
   $('customBox').classList.toggle('on',S.paper==='C');
   $('dset').innerHTML=DLAB.map(([k,l])=>`<label class="f">${l}<input type="number" step="0.1" id="d_${k}" data-d="${k}" value="${esc(S.d[k])}" ></label>`).join('');
 }
@@ -359,15 +454,105 @@ $('add').onclick=()=>{
   const n=$('en'+(S.items.length-1));n&&n.focus();
 };
 $('clear').onclick=()=>{if(!S.items.length)return;push();S.items=[];renderItems();save();schedule();toast('목록을 비웠어요. 되돌리기로 복구할 수 있어요.')};
-$('undo').onclick=()=>{const h=hist.pop();if(!h)return;S.items=JSON.parse(h);$('undo').disabled=!hist.length;renderItems();save();schedule()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;const o=JSON.parse(h);S[LK[o.t]||'items']=o.d;$('undo').disabled=!hist.length;renderItems();renderSmall();renderNotice();if(o.t!==S.tpl)setTpl(o.t);save();schedule()};
 $('paper').onchange=e=>{S.paper=e.target.value;if(PAPERS[S.paper])[S.cw,S.ch]=PAPERS[S.paper];syncSettings();save();schedule()};
 ['cw','ch'].forEach(k=>$(k).oninput=e=>{const v=+e.target.value;if(v>=80){S[k]=v;save();schedule()}});
 $('per').onchange=e=>{S.per=+e.target.value;save();schedule()};
 $('mode').onchange=e=>{S.mode=e.target.value;save();renderItems();schedule()};
-['zoneBreak','zoneLabel','crop'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save();schedule()});
+['zoneBreak','zoneLabel'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.checked;save();schedule()});
+['crop','cropS','cropN'].forEach(id=>$(id).addEventListener('change',e=>{S.crop=e.target.checked;['crop','cropS','cropN'].forEach(x=>$(x).checked=S.crop);save();schedule()}));
+
+/* ---------- POP type switch ---------- */
+function setTpl(t,quiet){
+  S.tpl=LK[t]?t:'zoning';document.body.dataset.tpl=S.tpl;
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tpl===S.tpl)));
+  if(!quiet){save();schedule()}
+}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>setTpl(b.dataset.tpl));
+
+/* ---------- small POP form ---------- */
+const brandOpts=v=>BRANDS.map(b=>`<option value="${esc(b.id)}"${b.id===(v||'')?' selected':''}>${esc(b.label)}</option>`).join('');
+function renderSmall(){
+  $('itemsS').innerHTML=S.small.map((it,i)=>`<div class="item s" data-i="${i}">
+    <input type="text" id="sn${i}" data-k="name" value="${esc(it.name)}" placeholder="제품명 (예: Finn)" aria-label="${i+1}번 제품명">
+    <input type="text" id="sc${i}" data-k="cat" value="${esc(it.cat)}" placeholder="카테고리 (예: Multi Use Chair)" aria-label="${i+1}번 카테고리">
+    <select id="sb${i}" data-k="brand" aria-label="${i+1}번 브랜드">${brandOpts(it.brand)}</select>
+    <div class="r2">
+      <input type="text" id="su${i}" data-k="url" value="${esc(it.url)}" placeholder="QR 주소 (https://…)" aria-label="${i+1}번 QR 주소" inputmode="url">
+      <div class="ib"><button type="button" data-a="up" aria-label="위로">↑</button><button type="button" data-a="dn" aria-label="아래로">↓</button><button type="button" data-a="dup" aria-label="복제">⧉</button><button type="button" data-a="del" aria-label="삭제">✕</button></div>
+    </div></div>`).join('');
+  $('cntS').textContent=S.small.length+'개';
+}
+$('itemsS').addEventListener('input',e=>{const k=e.target.dataset.k,row=e.target.closest('.item');if(!k||!row)return;S.small[+row.dataset.i][k]=e.target.value;save();schedule()});
+$('itemsS').addEventListener('change',e=>{const k=e.target.dataset.k,row=e.target.closest('.item');if(!k||!row)return;S.small[+row.dataset.i][k]=e.target.value.trim();save();schedule()});
+$('itemsS').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-a]'),a=btn&&btn.dataset.a,row=e.target.closest('.item');if(!a||!row)return;
+  const i=+row.dataset.i,L=S.small;push();
+  if(a==='del')L.splice(i,1);
+  if(a==='dup')L.splice(i+1,0,{...L[i]});
+  if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+  if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+  renderSmall();save();schedule();
+});
+$('addS').onclick=()=>{push();const last=S.small[S.small.length-1];S.small.push({name:'',cat:last?last.cat:'',brand:last?last.brand:'',url:''});renderSmall();save();schedule();const n=$('sn'+(S.small.length-1));n&&n.focus()};
+$('clearS').onclick=()=>{if(!S.small.length)return;push();S.small=[];renderSmall();save();schedule();toast('목록을 비웠어요. 되돌리기로 복구할 수 있어요.')};
+const brandId=v=>{v=String(v||'').trim().toLowerCase();if(!v||v==='없음'||v==='브랜드 없음')return'';const b=BRANDS.find(x=>x.id&&(x.id===v||x.label.toLowerCase()===v));return b?b.id:''};
+function addRowsS(rows,replace){
+  rows=rows.filter(r=>/제품|카테고리|qr/i.test(r.join(''))?false:true).map(r=>({name:(r[0]||'').trim(),cat:(r[1]||'').trim(),brand:brandId(r[2]),url:(r[3]||'').trim()}));
+  if(!rows.length){toast('읽을 수 있는 행이 없어요. 열 순서를 확인해 주세요.');return}
+  push();S.small=replace?rows:S.small.concat(rows);renderSmall();save();schedule();toast(rows.length+'개 제품을 넣었어요.');
+}
+$('pasteAddS').onclick=()=>{addRowsS(splitTable($('pasteS').value),false);$('pasteS').value=''};
+$('pasteReplaceS').onclick=()=>{addRowsS(splitTable($('pasteS').value),true);$('pasteS').value=''};
+
+/* ---------- notice POP form ---------- */
+const logoOpts=v=>LOGOS.map(l=>`<option value="${esc(l.id)}"${l.id===v?' selected':''}>${esc(l.label)}</option>`).join('')+`<option value="up"${v==='up'?' selected':''}>${v==='up'?'올린 로고 사용 중':'로고 파일 올리기…'}</option>`;
+function renderNotice(){
+  $('itemsN').innerHTML=S.notice.map((it,i)=>`<div class="item n" data-i="${i}">
+    <span class="nfix">Notice</span>
+    <select id="ns${i}" data-k="size" aria-label="${i+1}번 문구 크기"><option value="L"${it.size!=='S'?' selected':''}>큰 문구 20pt</option><option value="S"${it.size==='S'?' selected':''}>작은 문구 13pt</option></select>
+    <div class="r2">
+      <textarea id="nb${i}" data-k="body" rows="3" placeholder="안내 문구 (Enter로 줄바꿈, 빈 줄로 문단 나눔)" aria-label="${i+1}번 안내 문구">${esc(it.body)}</textarea>
+      <div class="ib"><button type="button" data-a="up" aria-label="위로">↑</button><button type="button" data-a="dn" aria-label="아래로">↓</button><button type="button" data-a="dup" aria-label="복제">⧉</button><button type="button" data-a="del" aria-label="삭제">✕</button></div>
+    </div></div>`).join('');
+  $('cntN').textContent=S.notice.length+'개';
+}
+let logoI=-1;
+$('itemsN').addEventListener('input',e=>{const k=e.target.dataset.k,row=e.target.closest('.item');if(!k||!row||e.target.tagName==='SELECT')return;S.notice[+row.dataset.i][k]=e.target.value;save();schedule()});
+$('itemsN').addEventListener('change',e=>{
+  const k=e.target.dataset.k,row=e.target.closest('.item');if(!k||!row||e.target.tagName!=='SELECT')return;
+  const i=+row.dataset.i,it=S.notice[i];
+  if(k==='logo'&&e.target.value==='up'){logoI=i;$('logoFile').click();return}
+  push();it[k]=e.target.value;if(k==='head')renderNotice();save();schedule();
+});
+$('logoFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';const it=S.notice[logoI];if(!f||!it){renderNotice();return}
+  try{
+    const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+    const im=await new Promise((ok,no)=>{const x=new Image();x.onload=()=>ok(x);x.onerror=no;x.src=url});
+    const sc=Math.min(1,2400/Math.max(im.naturalWidth||1,im.naturalHeight||1));
+    const cv=document.createElement('canvas');cv.width=Math.max(1,Math.round((im.naturalWidth||800)*sc));cv.height=Math.max(1,Math.round((im.naturalHeight||100)*sc));
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    const ar=cv.width/cv.height;let h=8.55,w=h*ar;if(w>140){w=140;h=w/ar}
+    push();Object.assign(it,{logo:'up',up:cv.toDataURL('image/png'),uw:+w.toFixed(2),uh:+h.toFixed(2)});
+    renderNotice();save();schedule();toast('로고를 넣었어요.');
+  }catch(er){renderNotice();toast('이미지를 읽지 못했어요. PNG나 JPG 파일로 올려 주세요.')}
+};
+$('itemsN').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-a]'),a=btn&&btn.dataset.a,row=e.target.closest('.item');if(!a||!row)return;
+  const i=+row.dataset.i,L=S.notice;push();
+  if(a==='del')L.splice(i,1);
+  if(a==='dup')L.splice(i+1,0,{...L[i]});
+  if(a==='up'&&i>0)[L[i-1],L[i]]=[L[i],L[i-1]];
+  if(a==='dn'&&i<L.length-1)[L[i+1],L[i]]=[L[i],L[i+1]];
+  renderNotice();save();schedule();
+});
+$('presetN').onchange=e=>{const v=e.target.value;e.target.value='';if(v==='')return;push();S.notice.push({...SAMPLE_N[+v]});renderNotice();save();schedule();toast('안내를 추가했어요.')};
+$('addN').onclick=()=>{push();S.notice.push({head:'text',title:'Notice',size:'L',body:''});renderNotice();save();schedule();const n=$('nb'+(S.notice.length-1));n&&n.focus()};
+$('clearN').onclick=()=>{if(!S.notice.length)return;push();S.notice=[];renderNotice();save();schedule();toast('목록을 비웠어요. 되돌리기로 복구할 수 있어요.')};
 
 /* ---------- table import / export ---------- */
-function parseTable(txt){
+function splitTable(txt){
   txt=txt.replace(/^\uFEFF/,'').replace(/\r/g,'');
   const tab=txt.includes('\t'),rows=[];let row=[],cur='',q=false;
   for(let i=0;i<txt.length;i++){
@@ -379,7 +564,10 @@ function parseTable(txt){
     else cur+=c;
   }
   if(cur||row.length){row.push(cur);rows.push(row)}
-  const out=rows.filter(r=>r.some(c=>c.trim()));
+  return rows.filter(r=>r.some(c=>c.trim()));
+}
+function parseTable(txt){
+  const out=splitTable(txt);
   if(out.length&&/조닝|영문|제품/.test(out[0].join('')))out.shift();
   return out.map(r=>({z:(r[0]||'').trim(),en:(r[1]||'').trim(),kr:(r[2]||'').trim().replace(/^\(|\)$/g,''),size:fmtSize(r[3]),price:(r[4]||'').trim(),tags:(r[5]||'').trim(),...(((r[6]||'').trim()==='없음')?{img:'none'}:/^\d{3}\.png$/.test((r[6]||'').trim())?{img:'lib:'+(r[6]||'').trim()}:{})}));
 }
@@ -394,15 +582,32 @@ $('csvIn').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   let t=await f.text();
   if(t.includes(String.fromCharCode(65533))){try{t=new TextDecoder('euc-kr').decode(await f.arrayBuffer())}catch(er){}}
-  addRows(parseTable(t),true);e.target.value='';
+  if(S.tpl==='notice'){
+    const rows=splitTable(t).filter(r=>!/문구 크기|안내 문구/.test(r.join(''))).map(r=>{const old=r.length>=5;return{head:'text',title:'Notice',size:/작/.test((old?r[3]:r[0])||'')?'S':'L',body:((old?r[4]:r[1])||'').trim()}}).filter(r=>r.body);
+    if(rows.length){push();S.notice=rows;renderNotice();save();schedule();toast(rows.length+'개 안내를 넣었어요.')}else toast('읽을 수 있는 행이 없어요.');
+  }else if(S.tpl==='small')addRowsS(splitTable(t),true);else addRows(parseTable(t),true);e.target.value='';
 };
 const cell=v=>/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v;
 $('csvOut').onclick=()=>{
+  if(S.tpl==='notice'){
+    const ls=[['문구 크기','안내 문구'],...S.notice.map(i=>[i.size==='S'?'작게':'크게',i.body])].map(r=>r.map(v=>cell(String(v||''))).join(','));
+    saveFile('안내POP_목록.csv',String.fromCharCode(65279)+ls.join('\r\n'));return;
+  }
+  if(S.tpl==='small'){
+    const ls=[['제품명','카테고리','브랜드','QR 주소'],...S.small.map(i=>[i.name,i.cat,i.brand||'없음',i.url])].map(r=>r.map(v=>cell(String(v||''))).join(','));
+    saveFile('소형POP_제품목록.csv',String.fromCharCode(65279)+ls.join('\r\n'));return;
+  }
   const lines=[['조닝','영문명','한글명','사이즈','가격','태그','일러스트'],...S.items.map(i=>[i.z,i.en,i.kr,i.size,i.price,i.tags,i.img==='none'?'없음':(i.img&&i.img.startsWith('lib:')?i.img.slice(4):'')])].map(r=>r.map(v=>cell(String(v||''))).join(','));
   saveFile('POP_제품목록.csv',String.fromCharCode(65279)+lines.join('\r\n'));
 };
 
 /* ---------- pages ---------- */
+function smallPages(){return S.small.filter(i=>(i.name||'').trim()).map(it=>({kind:'small',it}))}
+const noticePages=()=>S.notice.filter(i=>(i.body||'').trim()).map(it=>({kind:'notice',it}));
+const pagesAll=()=>S.tpl==='small'?smallPages():S.tpl==='notice'?noticePages():pages();
+const pageDims=p=>p&&p.kind==='small'?[65,65]:p&&p.kind==='notice'?[170,170]:dims();
+const noticeLogo=it=>it.head!=='logo'?null:it.logo==='up'&&it.up?{src:it.up,w:it.uw||60,h:it.uh||8.55}:LOGOS.find(l=>l.id===it.logo)||null;
+const pageImgs=p=>p.kind==='small'?[BRANDS.find(b=>b.id&&b.id===p.it.brand)].filter(Boolean).map(b=>b.src):p.kind==='notice'?[]:p.list.map(resolveImg).filter(Boolean).map(r=>r.src);
 function pages(){
   const items=S.items.filter(i=>i.en.trim()||i.kr.trim());
   const groups=[];
@@ -420,18 +625,91 @@ function runs(t,test){const o=[];for(const ch of t){const k=test(ch);if(o.length
 function setF(c,w,pt,fam,P,trk){c.font=`${w} ${P(pt)}px ${fam}`;try{c.letterSpacing=(P(pt)*trk/1000)+'px'}catch(e){}}
 function mixW(c,list){let w=0;list.forEach(r=>{r.set();w+=(r.gap||0)+c.measureText(r.t).width});return w}
 function mixDraw(c,list,x,y){list.forEach(r=>{r.set();x+=r.gap||0;c.fillText(r.t,x,y+r.dy);x+=c.measureText(r.t).width});return x}
+function cropMarks(c,W,H,M){
+  c.strokeStyle='#000';c.lineWidth=.28*PT;c.beginPath();
+  [[M,M],[M+W,M],[M,M+H],[M+W,M+H]].forEach(([x,y])=>{
+    const sx=x===M?-1:1,sy=y===M?-1:1;
+    c.moveTo(x,y+sy*3);c.lineTo(x,y+sy*13);c.moveTo(x+sx*3,y);c.lineTo(x+sx*13,y);
+  });c.stroke();
+}
+function drawQR(c,m,x,y,s){
+  if(c instanceof PdfCtx){c.ops.push({k:'qr',m,x:x+c.tx,y:y+c.ty,s});return}
+  c.fillStyle='#000';
+  for(let r=0;r<m.length;r++)for(let q=0;q<m.length;q++)if(m[r][q])c.fillRect(x+q*s,y+r*s,s+.01,s+.01);
+}
+/* small POP 65x65 - values measured from the InDesign file */
+const SM={W:65,H:65,namePt:42,nameBase:13.16,nameTrk:-25,catPt:9,catTrk:-28,catBase:33.97,catBaseNoBrand:32.18,logoTop:27.0,qrX:25,qrY:46.76,qrSize:15,maxW:59};
+function centerText(c,t,pt,trk,base,P){
+  if(!t)return;
+  let f=1,w;
+  for(;f>.45;f-=.03){setF(c,500,pt*f,`${LAT},${KR}`,P,trk);w=c.measureText(t).width-P(pt*f)*trk/1000;if(w<=SM.maxW)break}
+  c.fillText(t,SM.W/2-w/2,base);
+}
+function drawSmall(cv,p,pxmm){
+  const it=p.it,W=SM.W,H=SM.H,M=S.crop?13:0,P=v=>v*PT;
+  if(cv.getContext){cv.width=Math.round((W+2*M)*pxmm);cv.height=Math.round((H+2*M)*pxmm)}
+  const c=cv.getContext?cv.getContext('2d'):cv;c.setTransform(pxmm,0,0,pxmm,0,0);try{c.fontKerning='none'}catch(e){}
+  c.fillStyle='#fff';c.fillRect(0,0,W+2*M,H+2*M);
+  if(S.crop)cropMarks(c,W,H,M);
+  c.translate(M,M);c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#000';
+  centerText(c,(it.name||'').trim(),SM.namePt,SM.nameTrk,SM.nameBase,P);
+  const b=BRANDS.find(x=>x.id&&x.id===it.brand);
+  if(b){const el=img(b.src);if(el.complete&&el.naturalWidth)c.drawImage(el,W/2-b.w/2,SM.logoTop,b.w,b.h)}
+  c.fillStyle='#000';
+  centerText(c,(it.cat||'').trim(),SM.catPt,SM.catTrk,b?SM.catBase:SM.catBaseNoBrand,P);
+  const url=(it.url||'').trim();
+  if(url&&window.makeQR){const m=window.makeQR(url,'M');if(m)drawQR(c,m,SM.qrX,SM.qrY,SM.qrSize/m.length)}
+  try{c.letterSpacing='0px'}catch(e){}
+}
+/* standing notice POP 170x170 - values measured from the InDesign file */
+const NT={W:170,H:170,cx:85,cy:85.5,maxW:150,titlePt:28,titleTrk:-10,cap:.706,gapText:5.64,gapLogo:11.91,
+  L:{pt:20,lead:10.58,trk:-12,para:2.5},S:{pt:13,lead:7.05,trk:-27,para:2.51}};
+function drawNotice(cv,p,pxmm){
+  const it=p.it,W=NT.W,H=NT.H,M=S.crop?13:0,P=v=>v*PT;
+  if(cv.getContext){cv.width=Math.round((W+2*M)*pxmm);cv.height=Math.round((H+2*M)*pxmm)}
+  const c=cv.getContext?cv.getContext('2d'):cv;c.setTransform(pxmm,0,0,pxmm,0,0);try{c.fontKerning='none'}catch(e){}
+  c.fillStyle='#fff';c.fillRect(0,0,W+2*M,H+2*M);
+  if(S.crop)cropMarks(c,W,H,M);
+  c.translate(M,M);c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#000';
+  const B=it.size==='S'?NT.S:NT.L,asc=NT.cap*P(B.pt);
+  const lineRuns=t=>runs(t,ch=>ISKO.test(ch)).map(r=>({t:r.t,dy:0,set:()=>setF(c,400,B.pt,r.k?`${KR},${LAT}`:`${LAT},${KR}`,P,B.trk)}));
+  const measureLine=t=>mixW(c,lineRuns(t));
+  const L=[];let paraGap=0;
+  String(it.body||'').replace(/\r/g,'').split('\n').forEach(raw=>{
+    const line=raw.trim();
+    if(!line){if(L.length)paraGap=B.para;return}
+    let parts=[line];
+    if(measureLine(line)>NT.maxW){
+      const words=line.split(' ');parts=[];let cur='';
+      for(const w of words){const t=cur?cur+' '+w:w;if(cur&&measureLine(t)>NT.maxW){parts.push(cur);cur=w}else cur=t}
+      parts.push(cur);
+    }
+    parts.forEach((t,j)=>{L.push({t,gap:j===0?paraGap:0});paraGap=0});
+  });
+  const logo=null,title='Notice';
+  let headH=0,toFirst=0;
+  if(title){headH=NT.cap*P(NT.titlePt);toFirst=headH+NT.gapText+asc}
+  else if(logo){headH=logo.h;toFirst=logo.h+NT.gapLogo+asc}
+  else toFirst=asc;
+  const bodyH=L.reduce((a,l,i)=>a+(i?B.lead+l.gap:0),0);
+  const total=L.length?toFirst+bodyH:headH;
+  const top=NT.cy-total/2;
+  if(title){
+    let f=1,w;for(;f>.4;f-=.03){setF(c,500,NT.titlePt*f,`${LAT},${KR}`,P,NT.titleTrk);w=c.measureText(title).width-P(NT.titlePt*f)*NT.titleTrk/1000;if(w<=NT.maxW)break}
+    c.fillText(title,NT.cx-w/2,top+headH);
+  }else if(logo){const el=img(logo.src);if(el.complete&&el.naturalWidth)c.drawImage(el,NT.cx-logo.w/2,top,logo.w,logo.h)}
+  c.fillStyle='#000';
+  let y=top+toFirst;
+  L.forEach((l,i)=>{if(i)y+=B.lead+l.gap;const rs=lineRuns(l.t);const w=mixW(c,rs)-P(B.pt)*B.trk/1000;mixDraw(c,rs,NT.cx-w/2,y)});
+  try{c.letterSpacing='0px'}catch(e){}
+}
+const drawAny=(cv,p,pxmm)=>p.kind==='small'?drawSmall(cv,p,pxmm):p.kind==='notice'?drawNotice(cv,p,pxmm):draw(cv,p,pxmm);
 function draw(cv,pg,pxmm){
   const [W,H]=dims(),M=S.crop?13:0,k=Math.min(W/148,H/210),D=S.d,P=v=>v*PT*k;
   if(cv.getContext){cv.width=Math.round((W+2*M)*pxmm);cv.height=Math.round((H+2*M)*pxmm)}
   const c=cv.getContext?cv.getContext('2d'):cv;c.setTransform(pxmm,0,0,pxmm,0,0);try{c.fontKerning='none'}catch(e){}
   c.fillStyle='#fff';c.fillRect(0,0,W+2*M,H+2*M);
-  if(S.crop){
-    c.strokeStyle='#000';c.lineWidth=.28*PT;c.beginPath();
-    [[M,M],[M+W,M],[M,M+H],[M+W,M+H]].forEach(([x,y])=>{
-      const sx=x===M?-1:1,sy=y===M?-1:1;
-      c.moveTo(x,y+sy*3);c.lineTo(x,y+sy*13);c.moveTo(x+sx*3,y);c.lineTo(x+sx*13,y);
-    });c.stroke();
-  }
+  if(S.crop)cropMarks(c,W,H,M);
   c.translate(M,M);c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#000';
   const L=D.side*k,R=W-D.side*k;
   const items=pg.list.map(it=>{
@@ -519,13 +797,12 @@ async function vectorPdf(ps){
   const L=window.PDFLib,FK=window.fontkit;
   if(!FK||typeof FK.create!=='function')throw new Error('fontkit missing');
   const doc=await L.PDFDocument.create();
-  doc.setTitle('조닝 POP');
+  doc.setTitle(S.tpl==='small'?'소형 POP':S.tpl==='notice'?'안내 POP':'조닝 POP');
   const cache={},imgs={};
   const getF=async(fam,w)=>{const key=fam+(w>=500?500:400);if(!cache[key]){
     const bytes=new Uint8Array(await (await fetch('fonts/'+FFILE[key]+'.otf')).arrayBuffer());
     cache[key]=FK.create(bytes)}return cache[key]};
   const pt=v=>v*72/25.4,black=L.rgb(0,0,0);
-  const [W,H]=dims(),M=S.crop?13:0,pw=W+2*M,ph=H+2*M;
   /* text is drawn as glyph outlines (vector), so no font file goes into the PDF */
   const glyphD=(g,x0,y0,s)=>{
     const X=x=>pt(x0+x*s).toFixed(3),Y=y=>pt(y0-y*s).toFixed(3);let d='';
@@ -538,10 +815,19 @@ async function vectorPdf(ps){
     return d;
   };
   for(const p of ps){
-    const pc=new PdfCtx();draw(pc,p,1);
+    const [W,H]=pageDims(p),M=S.crop?13:0,pw=W+2*M,ph=H+2*M;
+    const pc=new PdfCtx();drawAny(pc,p,1);
     const page=doc.addPage([pt(pw),pt(ph)]);
     if(S.crop){try{page.setTrimBox(pt(M),pt(M),pt(W),pt(H))}catch(e){}}
     for(const op of pc.ops){
+      if(op.k==='qr'){
+        let d='';const n=op.m.length;
+        for(let r=0;r<n;r++){let q=0;while(q<n){if(!op.m[r][q]){q++;continue}let e=q;while(e<n&&op.m[r][e])e++;
+          const x0=pt(op.x+q*op.s).toFixed(3),x1=pt(op.x+e*op.s).toFixed(3),y0=pt(op.y+r*op.s).toFixed(3),y1=pt(op.y+(r+1)*op.s).toFixed(3);
+          d+=`M${x0} ${y0}L${x1} ${y0}L${x1} ${y1}L${x0} ${y1}Z`;q=e}}
+        if(d)page.drawSvgPath(d,{x:0,y:pt(ph),color:black});
+        continue;
+      }
       if(op.k==='img'){
         if(!imgs[op.src]){const b=new Uint8Array(await (await fetch(op.src)).arrayBuffer());imgs[op.src]=(b[0]===0x89)?await doc.embedPng(b):await doc.embedJpg(b)}
         page.drawImage(imgs[op.src],{x:pt(op.x),y:pt(ph-op.y-op.h),width:pt(op.w),height:pt(op.h)});
@@ -571,7 +857,7 @@ async function vectorPdf(ps){
 
 async function fontsFor(list){
   if(!document.fonts)return;
-  const txt=list.map(p=>p.z+p.list.map(i=>i.en+i.kr+i.size+i.price+i.tags).join('')).join('')+'원()0123456789,x';
+  const txt=JSON.stringify(list.map(p=>p.it?{...p.it,up:''}:[p.z,p.list.map(i=>[i.en,i.kr,i.size,i.price,i.tags])]))+'원()0123456789,x';
   const specs=['400 20px FS','500 20px FS','400 20px FH','500 20px FH'];
   try{await Promise.all(specs.map(s=>document.fonts.load(s,txt)))}catch(e){}
 }
@@ -579,16 +865,21 @@ async function fontsFor(list){
 let tm;
 function schedule(){clearTimeout(tm);tm=setTimeout(preview,180)}
 async function preview(){
-  const ps=pages();await fontsFor(ps);
+  const ps=pagesAll();await fontsFor(ps);
   const box=$('pages');box.textContent='';
-  const [W,H]=dims();
+  const [W,H]=pageDims(ps[0]||{kind:S.tpl});
   $('pinfo').textContent=ps.length?`${ps.length}페이지 · ${W}×${H}mm`:'제품을 입력하면 시안이 나타나요';
-  const cssW=Math.max(260,Math.min(box.clientWidth||400,620));
+  const small=S.tpl!=='zoning';
+  box.classList.toggle('grid2',small);
+  const cssW=Math.max(small?150:260,Math.min((box.clientWidth||400)/(small?2.1:1),small?320:620));
   const pxmm=cssW*(window.devicePixelRatio||1)/(W+(S.crop?26:0));
   ps.forEach((p,i)=>{
     const d=document.createElement('div');d.className='pg';
-    const cv=document.createElement('canvas');draw(cv,p,pxmm);
-    const s=document.createElement('span');s.textContent=`${i+1}페이지${p.z?' · '+p.z:''} · 제품 ${p.list.length}개`;
+    const cv=document.createElement('canvas');drawAny(cv,p,pxmm);
+    const s=document.createElement('span');
+    if(p.kind==='notice'){s.textContent=`${i+1} · ${String(p.it.body||'').split('\n')[0].slice(0,28)}`}
+    else if(small){s.textContent=`${i+1} · ${p.it.name}`;if(!(p.it.url||'').trim()){const w=document.createElement('b');w.className='warn';w.textContent=' · QR 주소 없음';s.append(w)}}
+    else s.textContent=`${i+1}페이지${p.z?' · '+p.z:''} · 제품 ${p.list.length}개`;
     d.append(cv,s);box.append(d);
   });
 }
@@ -609,27 +900,30 @@ async function saveFile(name,data){
   }catch(e){toast('이 화면에서는 저장할 수 없어요.')}
 }
 $('pdf').onclick=async()=>{
-  const ps=pages();if(!ps.length){toast('먼저 제품을 입력해 주세요.');return}
+  const ps=pagesAll();if(!ps.length){toast('먼저 제품을 입력해 주세요.');return}
+  const small=S.tpl!=='zoning';
+  if(S.tpl==='small'){const miss=ps.filter(p=>!(p.it.url||'').trim()).length;if(miss)toast(`QR 주소가 없는 제품이 ${miss}개 있어요. QR 없이 저장돼요.`)}
   if(!window.jspdf&&!window.PDFLib){toast('PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');return}
   const b=$('pdf');b.disabled=true;b.textContent='만드는 중…';
   try{
     await fontsFor(ps);
-    await Promise.all(ps.flatMap(p=>p.list.map(resolveImg).filter(Boolean)).map(r=>{const el=img(r.src);return el.complete?0:new Promise(ok=>{el.addEventListener('load',ok,{once:true});el.addEventListener('error',ok,{once:true})})}));
-    const zones0=[...new Set(ps.map(p=>p.z).filter(Boolean))].join('_');
+    await Promise.all(ps.flatMap(pageImgs).map(src=>{const el=img(src);return el.complete?0:new Promise(ok=>{el.addEventListener('load',ok,{once:true});el.addEventListener('error',ok,{once:true})})}));
+    const zones0=small?'':[...new Set(ps.map(p=>p.z).filter(Boolean))].join('_');
+    const fname=S.tpl==='notice'?`안내POP_${ps.length}개.pdf`:S.tpl==='small'?`소형POP_${ps.length}개.pdf`:`조닝POP${zones0?'_'+zones0:''}.pdf`;
     if(window.PDFLib&&window.fontkit){
       let blob=null;try{blob=await vectorPdf(ps)}catch(e){console.warn('vector pdf failed',e)}
-      if(blob){await saveFile(`조닝POP${zones0?'_'+zones0:''}.pdf`,blob);b.disabled=false;b.textContent='PDF 저장';return}
+      if(blob){await saveFile(fname,blob);b.disabled=false;b.textContent='PDF 저장';return}
     }
-    const [W,H]=dims(),M=S.crop?13:0,pw=W+2*M,ph=H+2*M;
-    const doc=new window.jspdf.jsPDF({unit:'mm',format:[pw,ph],orientation:pw>ph?'l':'p',compress:true});
+    const M=S.crop?13:0,[W0,H0]=pageDims(ps[0]);
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:[W0+2*M,H0+2*M],orientation:W0>H0?'l':'p',compress:true});
     const cv=document.createElement('canvas');
     ps.forEach((p,i)=>{
-      draw(cv,p,300/25.4);
+      const [W,H]=pageDims(p),pw=W+2*M,ph=H+2*M;
+      drawAny(cv,p,(S.tpl==='small'?600:300)/25.4);
       if(i)doc.addPage([pw,ph],pw>ph?'l':'p');
       doc.addImage(cv.toDataURL('image/png'),'PNG',0,0,pw,ph,undefined,'FAST');
     });
-    const zones=[...new Set(ps.map(p=>p.z).filter(Boolean))].join('_');
-    await saveFile(`조닝POP${zones?'_'+zones:''}.pdf`,doc.output('blob'));
+    await saveFile(fname,doc.output('blob'));
   }catch(e){toast('PDF를 만들지 못했어요. 다시 시도해 주세요.')}
   b.disabled=false;b.textContent='PDF 저장';
 };
