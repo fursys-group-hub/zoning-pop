@@ -46,7 +46,15 @@ textarea{min-height:120px;font-size:14px}
 .dset input{min-height:40px}
 .items{display:grid;gap:10px}
 .item{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;grid-template-columns:5.5em minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
-.item .r2{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1.25fr) minmax(0,1.3fr) auto;gap:8px;align-items:center}
+.item .r2{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(160px,1fr);grid-template-areas:"cd sz pr" "tg tg ib";gap:8px;align-items:center}
+.item .r2 .cd{grid-area:cd}.item .r2 .sz{grid-area:sz}.item .r2 .pr{grid-area:pr}.item .r2 .tg{grid-area:tg}.item .r2 .ib{grid-area:ib;justify-self:end}
+.item.s .r2,.item.n .r2{grid-template-areas:none}
+.item.s .r2,.item.n .r2{grid-template-columns:minmax(0,1fr) auto}
+.erp{grid-column:1/-1;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;line-height:1.4}
+.erp:empty{display:none}
+.erp b{font-weight:500;color:var(--ink)}
+.erp .alt{min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;font-size:13px;color:var(--ink)}
+.erp .alt:hover{border-color:var(--ink)}
 .item input{min-height:40px;padding:6px 8px;font-size:15px}
 .num{font-size:12px;color:var(--mute);text-align:center}
 .ib{display:flex;gap:4px}
@@ -100,7 +108,7 @@ body:not([data-tpl=notice]) .n-only{display:none}
 #toast{z-index:30;position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}.sheets{position:static;order:-1}.pages{max-height:none;grid-auto-flow:column;grid-auto-columns:min(78%,340px);overflow-x:auto;scroll-snap-type:x mandatory}.pg{scroll-snap-align:start}}
-@media(max-width:600px){.item.s{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item.s select{grid-column:1/-1}.item{grid-template-columns:4.5em minmax(0,1fr) 76px}.item .kr{grid-column:1/3}.item .kr{grid-column:1/-1}.item .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item .tg{grid-column:1/2}}
+@media(max-width:600px){.item.s{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.item.s select{grid-column:1/-1}.item{grid-template-columns:4.5em minmax(0,1fr) 76px}.item .kr{grid-column:1/3}.item .kr{grid-column:1/-1}.item .r2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"cd cd" "sz pr" "tg ib"}.item.s .r2,.item.n .r2{grid-template-columns:minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -114,6 +122,7 @@ body:not([data-tpl=notice]) .n-only{display:none}
     <button class="btn" id="undo" type="button" disabled>되돌리기</button>
     <button class="btn" id="csvOut" type="button">엑셀(CSV) 저장</button>
     <button class="btn" id="csvInBtn" type="button">CSV 불러오기</button>
+    <button class="btn" id="moveBtn" type="button">작업 옮기기</button>
     <input type="file" id="csvIn" accept=".csv,.txt,.tsv" hidden>
     <button class="btn main" id="pdf" type="button">PDF 저장</button>
   </div>
@@ -211,7 +220,7 @@ body:not([data-tpl=notice]) .n-only{display:none}
         <button class="btn" id="add" type="button">+ 제품 추가</button>
         <button class="btn" id="clear" type="button">전체 비우기</button>
       </div>
-      <p class="hint">사이즈는 숫자만 넣어도 돼요 (3600 1440 650 → 3,600 x 1,440 x 650). 두 줄 이상은 ; 로 나눠요. 가격은 비워 두면 표시되지 않아요. 태그는 쉼표로 구분해요. 일러스트는 제품명으로 자동으로 찾아 넣고, 오른쪽 위 작은 칸을 누르면 바꾸거나 직접 올릴 수 있어요. 처음 열면 보이는 제품들은 예시예요.</p>
+      <p class="hint">단품코드나 세트코드를 넣으면 사이즈(평택 양식은 공식 인치까지)가 자동으로 채워져요. 세트코드는 추천 이름도 보여주니 확인 후 넣거나 직접 입력해 주세요. 사이즈는 숫자만 넣어도 돼요 (3600 1440 650 → 3,600 x 1,440 x 650). 두 줄 이상은 ; 로 나눠요. 가격은 비워 두면 표시되지 않아요. 태그는 쉼표로 구분해요. 일러스트는 제품명으로 자동으로 찾아 넣고, 오른쪽 위 작은 칸을 누르면 바꾸거나 직접 올릴 수 있어요. 처음 열면 보이는 제품들은 예시예요.</p>
     </section>
 
     <section class="panel z-only">
@@ -229,7 +238,7 @@ body:not([data-tpl=notice]) .n-only{display:none}
     <section class="panel z-only">
       <details>
         <summary>엑셀에서 한 번에 붙여넣기</summary>
-        <p class="hint">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요. 첫 줄이 제목이면 자동으로 건너뛰어요.<br>조닝 · 영문명 · 한글명 · 사이즈 · 가격 · 태그</p>
+        <p class="hint">엑셀에서 아래 순서의 열을 복사해 붙여넣으세요. 첫 줄이 제목이면 자동으로 건너뛰어요.<br>조닝 · 영문명 · 한글명 · 사이즈 · 가격 · 태그 · (일러스트) · (단품코드)<br>사이즈 칸을 비우고 8번째 열에 단품코드를 넣으면 사이즈가 자동으로 채워져요.</p>
         <textarea id="paste" placeholder="A존	Behar	비하르 오토만	1080x720x390	901000	Alloso"></textarea>
         <div class="row">
           <button class="btn" id="pasteAdd" type="button">목록 뒤에 추가</button>
@@ -244,6 +253,23 @@ body:not([data-tpl=notice]) .n-only{display:none}
     <div class="pages" id="pages"></div>
   </aside>
 </main>
+<div class="dlg" id="mdlg" hidden role="dialog" aria-modal="true" aria-labelledby="mdlgT">
+  <div class="dbox" style="grid-template-rows:auto auto auto auto;width:min(640px,100%)">
+    <div class="dhead"><h3 id="mdlgT">작업 옮기기</h3><button class="btn" type="button" id="mdlgX">닫기</button></div>
+    <div id="mNote" class="hint" style="margin:0"></div>
+    <div style="display:grid;gap:8px">
+      <strong style="font-weight:500">1. 지금 작업 복사하기</strong>
+      <p class="hint" style="margin:0">대형·소형·스탠딩 POP 목록과 설정을 한 번에 복사해요. 복사한 내용은 메모장이나 메신저에 붙여 두면 백업도 돼요.</p>
+      <div class="row" style="margin:0"><button class="btn main" type="button" id="mCopy">내 작업 복사</button></div>
+    </div>
+    <div style="display:grid;gap:8px">
+      <strong style="font-weight:500">2. 다른 곳에서 불러오기</strong>
+      <p class="hint" style="margin:0">옮겨갈 주소에서 이 창을 열고, 복사한 내용을 아래에 붙여넣은 뒤 불러오기를 누르세요. 지금 목록은 불러온 내용으로 바뀌어요.</p>
+      <textarea id="mTxt" placeholder="여기에 복사한 작업 내용을 붙여넣으세요" style="min-height:110px"></textarea>
+      <div class="row" style="margin:0"><button class="btn" type="button" id="mLoad">불러오기</button></div>
+    </div>
+  </div>
+</div>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
   <div class="dbox">
     <div class="dhead"><h3 id="dlgT">일러스트 선택</h3><button class="btn" type="button" id="dlgX">닫기</button></div>
@@ -402,6 +428,43 @@ $('dlgFile').onchange=async e=>{
   }catch(er){toast('이미지를 읽지 못했어요. PNG나 JPG 파일로 올려 주세요.')}
 };
 
+/* ---------- product code lookup (DATAlink export) ---------- */
+let PROD=null,PRODV='',codeT;
+fetch('data/products.json').then(r=>r.json()).then(j=>{PROD=j.p||{};PRODV=j.v||'';S.items.forEach((_,i)=>{const el=$('erp'+i);if(el)el.innerHTML=erpHTML(S.items[i])})}).catch(()=>{});
+const codeKey=c=>String(c||'').trim().toUpperCase();
+const isSet=p=>p.length>11&&(p[11]!==''||p[12]!=='');
+function erpHTML(it){
+  const c=codeKey(it.code);if(!c)return'';
+  if(!PROD)return'<span>코드 목록을 불러오는 중이에요…</span>';
+  const p=PROD[c];
+  if(!p)return'<span class="warn">목록에 없는 코드예요. 단종됐거나 사이즈 정보가 없는 코드일 수 있어요. 사이즈를 직접 입력해 주세요.</span>';
+  let h='';
+  if(isSet(p)){
+    const kr=S.mode==='en'?p[7]:p[8];
+    const sug=[p[11],kr?`(${kr})`:''].filter(Boolean).join(' ');
+    h=`<span>추천 이름: <b>${esc(sug)||'없음'}</b></span>`+(sug?`<button type="button" class="alt" data-a="sug">추천 이름 넣기</button>`:'')+(p[12]?`<span>옵션: ${esc(p[12])}</span>`:'');
+  }else{
+    const nm=[p[7],p[8]].filter(Boolean).map(esc).join(' / ');
+    h=`<span>ERP 이름: <b>${nm||'없음'}</b></span>`;
+  }
+  if(p[10]&&p[10].length)h+=`<span>색상에 따라 다른 사이즈:</span>`+p[10].map(v=>`<button type="button" class="alt" data-a="alt" data-v="${esc(v)}">${esc(fmtSize(v.replace(/x/g,' ')))}</button>`).join('');
+  return h;
+}
+function applyCode(i,quiet){
+  const it=S.items[i];if(!it)return;
+  const el=$('erp'+i);
+  const p=PROD&&PROD[codeKey(it.code)];
+  if(p){
+    const sz=fmtSize([p[0],p[1],p[2]].join(' '));
+    if(it.size!==sz){it.size=sz;const f=$('size'+i);if(f)f.value=sz}
+    it.inch=(p[3]&&p[4]&&p[5])?[p[3],p[4],p[5]].map(v=>Number(v).toFixed(1)+'"').join(' '):'';
+    it.inchFor=sz;
+    updThumb(i);save();schedule();
+    if(!quiet)toast('사이즈를 채웠어요. 제품명은 확인해서 입력해 주세요.');
+  }
+  if(el)el.innerHTML=erpHTML(it);
+}
+
 /* ---------- form ---------- */
 function syncSettings(){
   $('paper').value=S.paper;$('mode').value=S.mode||'ko';$('per').value=String(S.per);$('cw').value=S.cw;$('ch').value=S.ch;
@@ -420,16 +483,20 @@ function renderItems(){
     <input type="text" class="kr" id="kr${i}" data-k="kr" value="${esc(it.kr)}" placeholder="${S.mode==='en'?'영문 설명 (괄호 자동)':'한글명 (괄호 자동)'}" aria-label="${i+1}번 ${S.mode==='en'?'영문 설명':'한글명'}">
     <button type="button" class="thumb" data-a="pick" id="th${i}" aria-label="${i+1}번 일러스트 바꾸기">${thumbHTML(it)}</button>
     <div class="r2">
-      <input type="text" id="size${i}" data-k="size" value="${esc(it.size)}" placeholder="사이즈 3600x1440x650" aria-label="${i+1}번 사이즈" inputmode="text">
-      <input type="text" id="price${i}" data-k="price" value="${esc(it.price)}" placeholder="가격" aria-label="${i+1}번 가격" inputmode="numeric">
+      <input type="text" class="cd" id="code${i}" data-k="code" value="${esc(it.code||'')}" placeholder="제품코드" aria-label="${i+1}번 제품코드" autocapitalize="characters" spellcheck="false">
+      <input type="text" class="sz" id="size${i}" data-k="size" value="${esc(it.size)}" placeholder="사이즈 3600x1440x650" aria-label="${i+1}번 사이즈" inputmode="text">
+      <input type="text" class="pr" id="price${i}" data-k="price" value="${esc(it.price)}" placeholder="가격" aria-label="${i+1}번 가격" inputmode="numeric">
       <input type="text" class="tg" id="tags${i}" data-k="tags" value="${esc(it.tags)}" placeholder="태그 Alloso, Custom Order" aria-label="${i+1}번 태그">
       <div class="ib"><button type="button" data-a="up" aria-label="위로">↑</button><button type="button" data-a="dn" aria-label="아래로">↓</button><button type="button" data-a="dup" aria-label="복제">⧉</button><button type="button" data-a="del" aria-label="삭제">✕</button></div>
-    </div></div>`).join('');
+    </div>
+    <div class="erp" id="erp${i}" aria-live="polite">${erpHTML(it)}</div></div>`).join('');
   $('cnt').textContent=S.items.length+'개';
 }
 $('items').addEventListener('input',e=>{
   const k=e.target.dataset.k,row=e.target.closest('.item');if(!k||!row)return;
-  const i=+row.dataset.i;S.items[i][k]=e.target.value;save();schedule();
+  const i=+row.dataset.i;S.items[i][k]=e.target.value;
+  if(k==='code'){clearTimeout(codeT);codeT=setTimeout(()=>applyCode(i,false),450)}
+  save();schedule();
   if(k==='en'||k==='kr'||k==='size')updThumb(i);
 });
 $('items').addEventListener('change',e=>{
@@ -440,6 +507,8 @@ $('items').addEventListener('click',e=>{
   const btn=e.target.closest('[data-a]'),a=btn&&btn.dataset.a,row=e.target.closest('.item');if(!a||!row)return;
   const i=+row.dataset.i,L=S.items;
   if(a==='pick'){openPick(i);return}
+  if(a==='sug'){const p=PROD&&PROD[codeKey(S.items[i].code)];if(!p)return;push();const it=S.items[i];if(p[11])it.en=p[11];const kr=S.mode==='en'?p[7]:p[8];if(kr)it.kr=kr;$('en'+i).value=it.en;$('kr'+i).value=it.kr;updThumb(i);save();schedule();toast('추천 이름을 넣었어요. 필요하면 고쳐 주세요.');return}
+  if(a==='alt'){push();S.items[i].size=fmtSize(btn.dataset.v);S.items[i].inch='';$('size'+i).value=S.items[i].size;updThumb(i);save();schedule();toast('사이즈를 바꿨어요.');return}
   push();
   if(a==='del')L.splice(i,1);
   if(a==='dup')L.splice(i+1,0,{...L[i]});
@@ -569,11 +638,11 @@ function splitTable(txt){
 function parseTable(txt){
   const out=splitTable(txt);
   if(out.length&&/조닝|영문|제품/.test(out[0].join('')))out.shift();
-  return out.map(r=>({z:(r[0]||'').trim(),en:(r[1]||'').trim(),kr:(r[2]||'').trim().replace(/^\(|\)$/g,''),size:fmtSize(r[3]),price:(r[4]||'').trim(),tags:(r[5]||'').trim(),...(((r[6]||'').trim()==='없음')?{img:'none'}:/^\d{3}\.png$/.test((r[6]||'').trim())?{img:'lib:'+(r[6]||'').trim()}:{})}));
+  return out.map(r=>({z:(r[0]||'').trim(),en:(r[1]||'').trim(),kr:(r[2]||'').trim().replace(/^\(|\)$/g,''),size:fmtSize(r[3]),price:(r[4]||'').trim(),tags:(r[5]||'').trim(),code:(r[7]||'').trim(),...(((r[6]||'').trim()==='없음')?{img:'none'}:/^\d{3}\.png$/.test((r[6]||'').trim())?{img:'lib:'+(r[6]||'').trim()}:{})}));
 }
 function addRows(rows,replace){
   if(!rows.length){toast('읽을 수 있는 행이 없어요. 열 순서를 확인해 주세요.');return}
-  push();S.items=replace?rows:S.items.concat(rows);renderItems();save();schedule();toast(rows.length+'개 제품을 넣었어요.');
+  push();S.items=replace?rows:S.items.concat(rows);S.items.forEach((it,i)=>{if(it.code&&!it.size)applyCode(i,true)});renderItems();save();schedule();toast(rows.length+'개 제품을 넣었어요.');
 }
 $('pasteAdd').onclick=()=>{addRows(parseTable($('paste').value),false);$('paste').value=''};
 $('pasteReplace').onclick=()=>{addRows(parseTable($('paste').value),true);$('paste').value=''};
@@ -597,7 +666,7 @@ $('csvOut').onclick=()=>{
     const ls=[['제품명','카테고리','브랜드','QR 주소'],...S.small.map(i=>[i.name,i.cat,i.brand||'없음',i.url])].map(r=>r.map(v=>cell(String(v||''))).join(','));
     saveFile('소형POP_제품목록.csv',String.fromCharCode(65279)+ls.join('\r\n'));return;
   }
-  const lines=[['조닝','영문명','한글명','사이즈','가격','태그','일러스트'],...S.items.map(i=>[i.z,i.en,i.kr,i.size,i.price,i.tags,i.img==='none'?'없음':(i.img&&i.img.startsWith('lib:')?i.img.slice(4):'')])].map(r=>r.map(v=>cell(String(v||''))).join(','));
+  const lines=[['조닝','영문명','한글명','사이즈','가격','태그','일러스트','단품코드'],...S.items.map(i=>[i.z,i.en,i.kr,i.size,i.price,i.tags,i.img==='none'?'없음':(i.img&&i.img.startsWith('lib:')?i.img.slice(4):''),i.code||''])].map(r=>r.map(v=>cell(String(v||''))).join(','));
   saveFile('POP_제품목록.csv',String.fromCharCode(65279)+lines.join('\r\n'));
 };
 
@@ -713,7 +782,7 @@ function draw(cv,pg,pxmm){
   c.translate(M,M);c.textBaseline='alphabetic';c.textAlign='left';c.fillStyle='#000';
   const L=D.side*k,R=W-D.side*k;
   const items=pg.list.map(it=>{
-    const lines=fmtSize(it.size).split(/\s*;\s*/).filter(Boolean).flatMap(l=>{const i=toInch(l);return i?[l,i]:[l]}),tags=tagList(it.tags);
+    const lines=fmtSize(it.size).split(/\s*;\s*/).filter(Boolean).flatMap((l,j)=>{const i=(j===0&&S.mode==='en'&&it.inch&&it.inchFor===fmtSize(it.size))?it.inch:toInch(l);return i?[l,i]:[l]}),tags=tagList(it.tags);
     let h=(D.gapLine)*k,last=h;
     if(lines.length){last=h+D.gapSize*k+(lines.length-1)*D.sizeLead*k;h=last+P(D.sizePt)*.26}
     if(tags.length){h=last+(lines.length?D.gapTag:2.6)*k+D.tagH*k}
@@ -888,10 +957,14 @@ const ro=new ResizeObserver(()=>schedule());ro.observe($('pages'));
 /* ---------- save ---------- */
 let dl=null;
 if(window.claude&&window.claude.use)window.claude.use('downloads').then(n=>{dl=n}).catch(()=>{});
+const PAGES_URL='https://fursys-group-hub.github.io/zoning-pop/';
 async function saveFile(name,data){
-  if(dl){
-    try{await dl.save({filename:name,data});toast('저장했어요.');return}
-    catch(e){if(e&&e.code==='declined')return;}
+  if(window.claude){
+    if(dl){
+      try{await dl.save({filename:name,data});toast('저장했어요.');return}
+      catch(e){if(e&&e.code==='declined')return;}
+    }
+    openMove(true);return;
   }
   try{
     const blob=data instanceof Blob?data:new Blob([data],{type:'text/csv;charset=utf-8'});
@@ -899,6 +972,40 @@ async function saveFile(name,data){
     setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   }catch(e){toast('이 화면에서는 저장할 수 없어요.')}
 }
+/* ---------- move work between addresses ---------- */
+const MOVE_KEYS=['tpl','items','small','notice','d','paper','cw','ch','per','mode','zoneBreak','zoneLabel','crop'];
+function openMove(blocked){
+  const n=$('mNote');n.textContent='';
+  if(blocked){
+    const p=document.createElement('p');p.style.margin='0';p.className='warn';
+    p.textContent='이 링크에서는 파일 저장이 막혀 있어요. 아래 "내 작업 복사"를 누른 뒤, 다음 주소에서 붙여넣고 PDF를 저장해 주세요.';
+    const u=document.createElement('p');u.style.margin='6px 0 0';u.style.fontWeight='500';u.style.overflowWrap='anywhere';u.textContent=PAGES_URL;
+    n.append(p,u);
+  }
+  $('mdlg').hidden=false;$('mCopy').focus();
+}
+$('moveBtn').onclick=()=>openMove(false);
+$('mdlgX').onclick=()=>{$('mdlg').hidden=true};
+$('mdlg').addEventListener('click',e=>{if(e.target===$('mdlg'))$('mdlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mdlg').hidden)$('mdlg').hidden=true});
+$('mCopy').onclick=async()=>{
+  const o={app:'pop-work',v:1};MOVE_KEYS.forEach(k=>o[k]=S[k]);
+  const txt=JSON.stringify(o);
+  try{await navigator.clipboard.writeText(txt);toast('작업을 복사했어요. 옮길 곳에서 붙여넣으세요.')}
+  catch(e){$('mTxt').value=txt;$('mTxt').focus();$('mTxt').select();toast('자동 복사가 막혀 있어요. 선택된 내용을 Ctrl+C로 복사해 주세요.')}
+};
+$('mLoad').onclick=()=>{
+  let o=null;try{o=JSON.parse($('mTxt').value.trim())}catch(e){}
+  if(!o||o.app!=='pop-work'||!Array.isArray(o.items)){toast('작업 내용을 읽지 못했어요. 복사한 내용을 그대로 붙여넣어 주세요.');return}
+  push();
+  MOVE_KEYS.forEach(k=>{if(o[k]!==undefined)S[k]=o[k]});
+  S.d={...DDEF,...(S.d||{})};
+  if(!Array.isArray(S.small))S.small=[];if(!Array.isArray(S.notice))S.notice=[];
+  syncSettings();renderItems();renderSmall();renderNotice();setTpl(LK[S.tpl]?S.tpl:'zoning',true);save();schedule();
+  $('mTxt').value='';$('mdlg').hidden=true;
+  toast(`불러왔어요. 대형 ${S.items.length}개 · 소형 ${S.small.length}개 · 스탠딩 ${S.notice.length}개`);
+};
+
 $('pdf').onclick=async()=>{
   const ps=pagesAll();if(!ps.length){toast('먼저 제품을 입력해 주세요.');return}
   const small=S.tpl!=='zoning';
